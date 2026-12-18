@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>巅峰对决：张博超 VS 郑轶然</title>
+  <style>
+    :root {
+      --bg: #070914;
+      --card: rgba(16, 22, 42, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --left: #00d2ff;
+      --left-glow: rgba(0, 210, 255, 0.45);
+      --right: #ff416c;
+      --right-glow: rgba(255, 65, 108, 0.45);
+      --gold: #ffd166;
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(255, 65, 108, 0.16), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(124, 58, 237, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 顶部标题与倒计时 */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--left), #ffffff 50%, var(--right));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.12);
+    }
+    .timer {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .timer span {
+      color: var(--gold);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* PK 进度条 */
+    .pk-bar-wrap {
+      margin: 18px 0 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      backdrop-filter: blur(10px);
+    }
+    .pk-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 800;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .pk-stats .left-val { color: var(--left); }
+    .pk-stats .right-val { color: var(--right); }
+    .pk-stats .mid { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    .pk-bar {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: linear-gradient(90deg, rgba(255,65,108,0.35), rgba(255,65,108,0.9));
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.45);
+    }
+    .pk-bar-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #0072ff, var(--left));
+      box-shadow: 0 0 16px var(--left-glow);
+      transition: width 0.45s cubic-bezier(.22,.8,.22,1);
+      position: relative;
+    }
+    .pk-bar-fill::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #fff;
+      box-shadow: 0 0 12px #fff;
+    }
+
+    /* 选手卡片 */
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 680px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+      .vs-badge { margin: -4px auto; }
+    }
+
+    .fighter {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .fighter.left.selected {
+      border-color: var(--left);
+      box-shadow: 0 0 26px var(--left-glow);
+    }
+    .fighter.right.selected {
+      border-color: var(--right);
+      box-shadow: 0 0 26px var(--right-glow);
+    }
+    .fighter:hover { transform: translateY(-2px); }
+
+    .crown {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #f7b733, #fc4a1a);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: none;
+      box-shadow: 0 4px 12px rgba(252,74,26,0.45);
+    }
+    .fighter.leading .crown { display: inline-block; }
+
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .left .avatar {
+      background: linear-gradient(135deg, #0072ff, var(--left));
+      box-shadow: 0 0 20px var(--left-glow);
+    }
+    .right .avatar {
+      background: linear-gradient(135deg, #ff4b2b, var(--right));
+      box-shadow: 0 0 20px var(--right-glow);
+    }
+    .name {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .score {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .score strong {
+      font-size: 18px;
+      color: #fff;
+      margin: 0 3px;
+    }
+    .vote-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .left .vote-btn { background: linear-gradient(90deg, #0072ff, var(--left)); }
+    .right .vote-btn { background: linear-gradient(90deg, #ff4b2b, var(--right)); }
+    .vote-btn:active { transform: scale(0.96); }
+    .vote-btn:hover { filter: brightness(1.1); }
+
+    .vs-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      font-style: italic;
+      background: radial-gradient(circle, #2a1d4d, #0f1224);
+      border: 2px solid rgba(255,255,255,0.22);
+      color: var(--gold);
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.35);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* 礼物面板 */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .nick-input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      width: 170px;
+      outline: none;
+    }
+    .nick-input:focus { border-color: var(--gold); }
+
+    .target-tip {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .target-tip b.left { color: var(--left); }
+    .target-tip b.right { color: var(--right); }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 10px;
+    }
+    .gift-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .gift-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 209, 102, 0.7);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .gift-card:active { transform: scale(0.95); }
+    .gift-icon { font-size: 30px; margin-bottom: 4px; }
+    .gift-name { font-size: 14px; font-weight: 700; }
+    .gift-heat { font-size: 12px; color: var(--gold); margin-top: 2px; }
+
+    /* 特效预览按钮栏 */
+    .preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+    }
+    .preview-bar span { font-size: 12px; color: var(--muted); margin-right: 4px; }
+    .preview-btn {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 1
